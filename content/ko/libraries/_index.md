@@ -28,6 +28,7 @@ tags: [라이브러리]
 | [krl]({{< relref "/libraries/krl.md" >}}) | sshd가 답하는 대로, 이 SSH 인증서나 키는 폐기되었는가? | v0.6.1 | `github.com/go-authn/krl` |
 | [cms]({{< relref "/libraries/cms.md" >}}) | 이 서명이 이 바이트들에 대해 성립하는가, 그리고 어떤 인증서가 만들었는가? | v0.2.0 | `github.com/go-authn/cms` |
 | [pkcs12]({{< relref "/libraries/pkcs12.md" >}}) | 업로드된 이 `.p12` 안에는 어떤 개인 키와 어떤 인증서가 들어 있는가? | v0.1.0 | `github.com/go-authn/pkcs12` |
+| [peercred]({{< relref "/libraries/peercred.md" >}}) | 이 유닉스 소켓이나 네임드 파이프의 반대편에 있는 로컬 사용자는 누구인가? | v0.1.0 | `github.com/go-authn/peercred` |
 | [servercert]({{< relref "/libraries/servercert.md" >}}) | 데몬의 TLS 서버 인증서는 어디서 오는가? | v0.6.0 | `github.com/go-authn/servercert` |
 | [wireguard]({{< relref "/libraries/wireguard.md" >}}) | 이 WireGuard 키가 연결해도 되는가, 그리고 누구의 것인가? | v0.1.4 | `github.com/go-authn/wireguard` |
 | [scim]({{< relref "/libraries/scim.md" >}}) | 신원 공급자가 방금 누구를 생성, 변경, 삭제했는가? | v0.2.1 | `github.com/go-authn/scim` |

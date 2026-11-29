@@ -28,6 +28,7 @@ tags: [库]
 | [krl]({{< relref "/libraries/krl.md" >}}) | 按 sshd 的回答，这个 SSH 证书或密钥是否已被吊销？ | v0.6.1 | `github.com/go-authn/krl` |
 | [cms]({{< relref "/libraries/cms.md" >}}) | 这个签名对这些字节是否成立，又是哪个证书做出的？ | v0.2.0 | `github.com/go-authn/cms` |
 | [pkcs12]({{< relref "/libraries/pkcs12.md" >}}) | 上传的这个 `.p12` 里有哪个私钥和哪些证书？ | v0.1.0 | `github.com/go-authn/pkcs12` |
+| [peercred]({{< relref "/libraries/peercred.md" >}}) | 这个 unix 套接字或命名管道另一端的本地用户是谁？ | v0.1.0 | `github.com/go-authn/peercred` |
 | [servercert]({{< relref "/libraries/servercert.md" >}}) | 守护进程的 TLS 服务器证书从哪里来？ | v0.6.0 | `github.com/go-authn/servercert` |
 | [wireguard]({{< relref "/libraries/wireguard.md" >}}) | 这把 WireGuard 密钥是否可以连接，它是谁的？ | v0.1.4 | `github.com/go-authn/wireguard` |
 | [scim]({{< relref "/libraries/scim.md" >}}) | 身份提供方刚刚创建、更改或删除了谁？ | v0.2.1 | `github.com/go-authn/scim` |
