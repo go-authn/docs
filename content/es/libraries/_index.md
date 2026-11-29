@@ -28,6 +28,7 @@ Todos son Go puro y se compilan con `CGO_ENABLED=0`.
 | [krl]({{< relref "/libraries/krl.md" >}}) | ¿está revocado este certificado o esta clave SSH, tal como respondería sshd? | v0.6.1 | `github.com/go-authn/krl` |
 | [cms]({{< relref "/libraries/cms.md" >}}) | ¿se sostiene esta firma sobre estos bytes, y qué certificado la hizo? | v0.2.0 | `github.com/go-authn/cms` |
 | [pkcs12]({{< relref "/libraries/pkcs12.md" >}}) | ¿qué clave privada y qué certificados contiene este `.p12` subido? | v0.1.0 | `github.com/go-authn/pkcs12` |
+| [peercred]({{< relref "/libraries/peercred.md" >}}) | ¿qué usuario local está al otro extremo de este socket unix o tubería con nombre? | v0.1.0 | `github.com/go-authn/peercred` |
 | [servercert]({{< relref "/libraries/servercert.md" >}}) | ¿de dónde procede el certificado de servidor TLS de un demonio? | v0.6.0 | `github.com/go-authn/servercert` |
 | [wireguard]({{< relref "/libraries/wireguard.md" >}}) | ¿puede conectarse esta clave WireGuard, y de quién es? | v0.1.4 | `github.com/go-authn/wireguard` |
 | [scim]({{< relref "/libraries/scim.md" >}}) | ¿a quién acaba de crear, cambiar o eliminar el proveedor de identidad? | v0.2.1 | `github.com/go-authn/scim` |
