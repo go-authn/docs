@@ -11,7 +11,7 @@ tags: [ライブラリ, kerberos]
 AP-REP で応答し、その交換が確立した鍵の下でメッセージの署名、検証、封印、開封を行います。
 
 ```sh
-go get github.com/go-authn/krb5@v0.4.1
+go get github.com/go-authn/krb5@v0.6.0
 ```
 
 v0.4.1 以降、`Principal` オプションで作られたアクセプターは、平文のサービス名が設定された
@@ -139,4 +139,4 @@ macOS、Windows、クロスアーキテクチャのレーンにはレルムが�
 
 ## リファレンス {#reference}
 
-[pkg.go.dev/github.com/go-authn/krb5@v0.4.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.4.0)
+[pkg.go.dev/github.com/go-authn/krb5@v0.6.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.6.0)

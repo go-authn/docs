@@ -7,14 +7,24 @@ tags: [libraries, kerberos]
 ---
 
 **Is this Kerberos ticket good for this service?** The **acceptor** half of
-Kerberos, and only that half: it holds a keytab, verifies the AP-REQ a client
+Kerberos, and since v0.6.0 a client too (below): the acceptor holds a keytab, verifies the AP-REQ a client
 presents, answers with the AP-REP that proves the service is genuine, and then
 signs, verifies, seals and opens messages under the key that exchange
 established.
 
 ```sh
-go get github.com/go-authn/krb5@v0.4.1
+go get github.com/go-authn/krb5@v0.6.0
 ```
+
+Since v0.6.0 the module also has a **client side**: `ParseCCache`/`LoadCCache` and
+`ParseKeytab`/`LoadKeytab` read MIT credential caches and keytabs, `NewClient` runs
+the AS and TGS exchanges (`TGTWithPassword`, `TGTWithKeytab`, `ServiceTicket`) with
+allow-listed encryption types and bounded replies, and `Client.Initiate` and
+`Initiator.Finish` are the GSS-API initiator (RFC 4121), checking mutual
+authentication. A `Context` works in both roles; it is tested against MIT krb5 both
+ways. Its known limits (no replay detection inside a context, no allow-list of
+encryption types on the acceptor) are tracked in
+[issue 39](https://github.com/go-authn/krb5/issues/39).
 
 Since v0.4.1, an acceptor built with the `Principal` option refuses any ticket whose
 cleartext service name differs from the configured principal, before gokrb5 sees it:
@@ -157,4 +167,4 @@ judge skips. The coverage lane's floor is 90%.
 
 ## Reference
 
-[pkg.go.dev/github.com/go-authn/krb5@v0.4.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.4.0)
+[pkg.go.dev/github.com/go-authn/krb5@v0.6.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.6.0)

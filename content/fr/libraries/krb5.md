@@ -13,7 +13,7 @@ signe, vérifie, scelle et ouvre des messages sous la clé que cet échange
 a établie.
 
 ```sh
-go get github.com/go-authn/krb5@v0.4.1
+go get github.com/go-authn/krb5@v0.6.0
 ```
 
 Depuis la v0.4.1, un accepteur construit avec l'option `Principal` refuse tout ticket
@@ -158,4 +158,4 @@ juge est sauté. Le plancher de la voie de couverture est de 90 %.
 
 ## Référence {#reference}
 
-[pkg.go.dev/github.com/go-authn/krb5@v0.4.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.4.0)
+[pkg.go.dev/github.com/go-authn/krb5@v0.6.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.6.0)
