@@ -12,7 +12,7 @@ tags: [库, kerberos]
 签名、验证、加密和解密消息。
 
 ```sh
-go get github.com/go-authn/krb5@v0.4.1
+go get github.com/go-authn/krb5@v0.6.0
 ```
 
 自 v0.4.1 起，用 `Principal` 选项构建的接受方会在 gokrb5 看到之前，拒绝任何明文服务名与所配置主体
@@ -148,4 +148,4 @@ macOS、Windows 和跨架构通道没有域，在那里
 
 ## 参考 {#reference}
 
-[pkg.go.dev/github.com/go-authn/krb5@v0.4.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.4.0)
+[pkg.go.dev/github.com/go-authn/krb5@v0.6.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.6.0)

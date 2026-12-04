@@ -21,7 +21,7 @@ All of them are pure Go and build with `CGO_ENABLED=0`.
 | [keyfactor]({{< relref "/libraries/keyfactor.md" >}}) | did *the registered* key answer, and did a person touch it? | v0.4.2 | `github.com/go-authn/keyfactor` |
 | [directory]({{< relref "/libraries/directory.md" >}}) | who is somebody, and what can prove them? | v0.21.0 | `github.com/go-authn/directory` |
 | [ldap]({{< relref "/libraries/ldap.md" >}}) | what are the bytes of an LDAP server? | v0.12.3 | `github.com/go-authn/ldap` |
-| [krb5]({{< relref "/libraries/krb5.md" >}}) | is this Kerberos ticket good for this service? | v0.3.3 | `github.com/go-authn/krb5` |
+| [krb5]({{< relref "/libraries/krb5.md" >}}) | is this Kerberos ticket good for this service? | v0.6.0 | `github.com/go-authn/krb5` |
 | [kdc]({{< relref "/libraries/kdc.md" >}}) | how does a realm issue tickets from a directory? | v0.6.0 | `github.com/go-authn/kdc` |
 | [oidc]({{< relref "/libraries/oidc.md" >}}) | who does this bearer token say is asking, and should it be believed? | v0.7.0 | `github.com/go-authn/oidc` |
 | [saml]({{< relref "/libraries/saml.md" >}}) | what did a federation's identity provider say about this person? | v0.6.1 | `github.com/go-authn/saml` |
@@ -56,7 +56,8 @@ server, and the directory schema an entry can be checked against, read from
 OpenLDAP files or written in HCL2; what it answers is the handler's business.
 
 **Kerberos, in two halves.** [krb5]({{< relref "/libraries/krb5.md" >}})
-*accepts* tickets: a keytab, an AP-REQ in, an AP-REP out.
+*accepts* tickets (a keytab, an AP-REQ in, an AP-REP out) and, since v0.6.0, asks
+for them too.
 [kdc]({{< relref "/libraries/kdc.md" >}}) *issues* them, from a directory that
 holds passwords.
 

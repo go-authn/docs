@@ -12,7 +12,7 @@ tags: [라이브러리, kerberos]
 검증하고, 봉인하고, 엽니다.
 
 ```sh
-go get github.com/go-authn/krb5@v0.4.1
+go get github.com/go-authn/krb5@v0.6.0
 ```
 
 v0.4.1부터 `Principal` 옵션으로 만든 acceptor는 평문 서비스 이름이 설정된 프린시펄과 다른
@@ -143,4 +143,4 @@ macOS, Windows, 크로스 아키텍처 레인에는 렐름이 없으며, 거기�
 
 ## 참고 {#reference}
 
-[pkg.go.dev/github.com/go-authn/krb5@v0.4.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.4.0)
+[pkg.go.dev/github.com/go-authn/krb5@v0.6.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.6.0)

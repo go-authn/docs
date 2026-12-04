@@ -12,7 +12,7 @@ cliente, responde con el AP-REP que prueba que el servicio es auténtico, y desp
 firma, verifica, sella y abre mensajes con la clave que estableció ese intercambio.
 
 ```sh
-go get github.com/go-authn/krb5@v0.4.1
+go get github.com/go-authn/krb5@v0.6.0
 ```
 
 Desde la v0.4.1, un aceptador construido con la opción `Principal` rechaza todo ticket
@@ -159,4 +159,4 @@ se omite. El mínimo de la línea de cobertura es el 90%.
 
 ## Referencia {#reference}
 
-[pkg.go.dev/github.com/go-authn/krb5@v0.4.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.4.0)
+[pkg.go.dev/github.com/go-authn/krb5@v0.6.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.6.0)

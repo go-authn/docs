@@ -13,7 +13,7 @@ signiert, prüft, versiegelt und öffnet dann Nachrichten mit dem Schlüssel, de
 festgelegt hat.
 
 ```sh
-go get github.com/go-authn/krb5@v0.4.1
+go get github.com/go-authn/krb5@v0.6.0
 ```
 
 Seit v0.4.1 lehnt ein Acceptor, der mit der Option `Principal` gebaut ist, jedes Ticket
@@ -158,4 +158,4 @@ Prüfstein übersprungen. Die Untergrenze der Coverage-Lane liegt bei 90 %.
 
 ## Referenz {#reference}
 
-[pkg.go.dev/github.com/go-authn/krb5@v0.4.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.4.0)
+[pkg.go.dev/github.com/go-authn/krb5@v0.6.0](https://pkg.go.dev/github.com/go-authn/krb5@v0.6.0)
