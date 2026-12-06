@@ -72,7 +72,7 @@ supportedSASLMechanisms: OAUTHBEARER
 
 自 v0.25.0 起，令牌还必须带有 RFC 9068 2.2 规定的必需声明：`iss`、`exp`、`aud`、`sub`、`client_id`、`iat` 和 `jti`。缺失、为 `null`、为空、仅含空白或类型错误的声明都视为缺失，绑定被拒绝。升级前请先配置签发者输出这些声明。
 
-`token_type = "any_unsafe_accept_id_tokens"` 是退出选项，按原样精确匹配：它接受签发者为该受众签名的、`typ` 缺失、为 `JWT` 或 `at+jwt` 的任何 JWT，并且不要求这些声明。设置后 `authnd check` 会发出警告。
+`token_type = "any_unsafe_accept_id_tokens"` 是退出选项，按原样精确匹配：它接受签发者为该受众签名的、`typ` 缺失、为 `JWT` 或 `at+jwt` 的任何 JWT，并且不要求 v0.25.0 新增的四个声明（`sub`、`client_id`、`iat`、`jti`）；`iss`、`aud` 和 `exp` 仍由库检查。设置后 `authnd check` 会发出警告。
 
 ## 发现在启动时进行 {#discovery-happens-at-startup}
 

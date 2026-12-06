@@ -99,7 +99,7 @@ vor dem Upgrade so, dass er sie ausgibt.
 
 `token_type = "any_unsafe_accept_id_tokens"` ist das Opt-out, exakt verglichen:
 Es akzeptiert jedes JWT, das der Aussteller für die Audience signiert und dessen
-`typ` fehlt, `JWT` oder `at+jwt` ist, und verlangt diese Claims nicht.
+`typ` fehlt, `JWT` oder `at+jwt` ist, und verlangt die vier mit v0.25.0 hinzugekommenen Claims (`sub`, `client_id`, `iat`, `jti`) nicht; `iss`, `aud` und `exp` prüft die Bibliothek weiterhin.
 `authnd check` warnt, wenn es gesetzt ist.
 
 ## Die Discovery findet beim Start statt {#discovery-happens-at-startup}

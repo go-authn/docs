@@ -97,7 +97,9 @@ and the bind is refused. Configure the issuer to emit them before upgrading.
 
 `token_type = "any_unsafe_accept_id_tokens"` is the opt-out, matched exactly: it
 accepts any JWT the issuer signs for the audience whose `typ` is absent, `JWT`
-or `at+jwt`, and does not require those claims. `authnd check` warns when it is
+or `at+jwt`, and does not require the four claims added in v0.25.0 (`sub`,
+`client_id`, `iat`, `jti`); `iss`, `aud` and `exp` are still checked by the
+library. `authnd check` warns when it is
 set.
 
 ## Discovery happens at startup
