@@ -4154,6 +4154,7 @@ Token senden.&lt;/p&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt; # local_domain = &amp;#34;univ-a.example&amp;#34; optional, one of domains: its people are published under their bare name
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt; # jwks_url = &amp;#34;…&amp;#34; skips discovery, for a provider that does not publish it
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt; # allow_plaintext = true only when TLS is terminated in front of this process
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt; # token_type = &amp;#34;any_unsafe_accept_id_tokens&amp;#34; opt-out, see &amp;#34;Only access tokens bind&amp;#34; below
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
 &lt;button
 class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
@@ -4207,6 +4208,17 @@ Claim mit Bereich freigibt.&lt;/p&gt;
 &lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;Der Vergleich faltet nur die ASCII-Groß-/Kleinschreibung&lt;/strong&gt; (seit v0.17.0), wie &lt;code&gt;ScopedName&lt;/code&gt; von go-authn/oidc: &lt;code&gt;Kate@univ-a.example&lt;/code&gt; mit einem Kelvin-Zeichen (U+212A) ist beim Aussteller ein anderes Konto und bindet nicht mehr als &lt;code&gt;kate&lt;/code&gt;. Die Suche und der Vergleich der authzid verwendeten vorher die Unicode-Faltung.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="access-tokens-only"&gt;Nur Access-Tokens binden&lt;span class="hx:absolute hx:-mt-20" id="access-tokens-only"&gt;&lt;/span&gt;
+&lt;a href="#access-tokens-only" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Standardmäßig (&lt;code&gt;token_type = &amp;quot;at+jwt&amp;quot;&lt;/code&gt;, seit v0.24.0) muss der &lt;code&gt;typ&lt;/code&gt;-Header des
+Tokens &lt;code&gt;at+jwt&lt;/code&gt; oder &lt;code&gt;application/at+jwt&lt;/code&gt; sein, wie RFC 9068 4 es von einem
+Resource Server verlangt. Ohne diese Prüfung würde ein für diese Audience (die
+Client-ID) ausgestelltes ID-Token als die Person binden, die es nennt. Jeder
+andere &lt;code&gt;typ&lt;/code&gt;, auch &lt;code&gt;JWT&lt;/code&gt;, wird mit &lt;code&gt;invalid_token&lt;/code&gt; abgelehnt.&lt;/p&gt;
+&lt;p&gt;Ab v0.25.0 muss das Token außerdem die Claims tragen, die RFC 9068 2.2
+vorschreibt: &lt;code&gt;iss&lt;/code&gt;, &lt;code&gt;exp&lt;/code&gt;, &lt;code&gt;aud&lt;/code&gt;, &lt;code&gt;sub&lt;/code&gt;, &lt;code&gt;client_id&lt;/code&gt;, &lt;code&gt;iat&lt;/code&gt; und &lt;code&gt;jti&lt;/code&gt;. Ein
+Claim, der fehlt, &lt;code&gt;null&lt;/code&gt;, leer, nur aus Leerraum oder vom falschen Typ ist,gilt als fehlend, und der Bind wird abgelehnt. Konfigurieren Sie den Aussteller
+vor dem Upgrade so, dass er sie ausgibt.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;token_type = &amp;quot;any_unsafe_accept_id_tokens&amp;quot;&lt;/code&gt; ist das Opt-out, exakt verglichen:Es akzeptiert jedes JWT, das der Aussteller für die Audience signiert und dessen&lt;code&gt;typ&lt;/code&gt; fehlt, &lt;code&gt;JWT&lt;/code&gt; oder &lt;code&gt;at+jwt&lt;/code&gt; ist, und verlangt diese Claims nicht.&lt;code&gt;authnd check&lt;/code&gt; warnt, wenn es gesetzt ist.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="discovery-happens-at-startup"&gt;Die Discovery findet beim Start statt&lt;span class="hx:absolute hx:-mt-20" id="discovery-happens-at-startup"&gt;&lt;/span&gt;
 &lt;a href="#discovery-happens-at-startup" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Das Discovery-Dokument und die Schlüssel des Anbieters werden gelesen, wenn der Server startet,und von &lt;code&gt;check&lt;/code&gt;. Ein Anbieter, der nicht erreichbar ist, hält den Server dort an, wo
 jemand zusieht, statt später jeden Bind abzulehnen:&lt;/p&gt;

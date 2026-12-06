@@ -4209,6 +4209,7 @@ token.&lt;/p&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt; # local_domain = &amp;#34;univ-a.example&amp;#34; optional, one of domains: its people are published under their bare name
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt; # jwks_url = &amp;#34;…&amp;#34; skips discovery, for a provider that does not publish it
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt; # allow_plaintext = true only when TLS is terminated in front of this process
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="c1"&gt; # token_type = &amp;#34;any_unsafe_accept_id_tokens&amp;#34; opt-out, see &amp;#34;Only access tokens bind&amp;#34; below
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
 &lt;button
 class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
@@ -4262,6 +4263,19 @@ unscoped can no longer bind: configure the issuer to release a scoped claim.&lt;
 &lt;/div&gt;
 &lt;/div&gt;
 &lt;p&gt;&lt;strong&gt;The comparison folds ASCII case only&lt;/strong&gt; (since v0.17.0), as go-authn/oidc&amp;rsquo;s &lt;code&gt;ScopedName&lt;/code&gt; does: &lt;code&gt;Kate@univ-a.example&lt;/code&gt; with a Kelvin sign (U+212A) is a different account at the issuer and no longer binds as &lt;code&gt;kate&lt;/code&gt;. The lookup and the authzid comparison used Unicode case folding before.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="access-tokens-only"&gt;Only access tokens bind&lt;span class="hx:absolute hx:-mt-20" id="access-tokens-only"&gt;&lt;/span&gt;
+&lt;a href="#access-tokens-only" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;By default (&lt;code&gt;token_type = &amp;quot;at+jwt&amp;quot;&lt;/code&gt;, since v0.24.0) the token&amp;rsquo;s &lt;code&gt;typ&lt;/code&gt; header must
+be &lt;code&gt;at+jwt&lt;/code&gt; or &lt;code&gt;application/at+jwt&lt;/code&gt;, as RFC 9068 4 requires of a resource
+server. Without that check, an ID token issued for this audience (the client
+id) would bind as the person it names. Any other &lt;code&gt;typ&lt;/code&gt;, including &lt;code&gt;JWT&lt;/code&gt;, is
+refused with &lt;code&gt;invalid_token&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;From v0.25.0 the token must also carry the claims RFC 9068 2.2 makes
+mandatory: &lt;code&gt;iss&lt;/code&gt;, &lt;code&gt;exp&lt;/code&gt;, &lt;code&gt;aud&lt;/code&gt;, &lt;code&gt;sub&lt;/code&gt;, &lt;code&gt;client_id&lt;/code&gt;, &lt;code&gt;iat&lt;/code&gt; and &lt;code&gt;jti&lt;/code&gt;. A claim
+that is missing, &lt;code&gt;null&lt;/code&gt;, empty, blank or of the wrong type counts as missing,and the bind is refused. Configure the issuer to emit them before upgrading.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;token_type = &amp;quot;any_unsafe_accept_id_tokens&amp;quot;&lt;/code&gt; is the opt-out, matched exactly: it
+accepts any JWT the issuer signs for the audience whose &lt;code&gt;typ&lt;/code&gt; is absent, &lt;code&gt;JWT&lt;/code&gt;
+or &lt;code&gt;at+jwt&lt;/code&gt;, and does not require those claims. &lt;code&gt;authnd check&lt;/code&gt; warns when it is
+set.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="discovery-happens-at-startup"&gt;Discovery happens at startup&lt;span class="hx:absolute hx:-mt-20" id="discovery-happens-at-startup"&gt;&lt;/span&gt;
 &lt;a href="#discovery-happens-at-startup" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;The provider&amp;rsquo;s discovery document and keys are read when the server starts,and by &lt;code&gt;check&lt;/code&gt;. A provider that cannot be reached stops the server where
 somebody is watching, rather than refusing every bind later:&lt;/p&gt;
