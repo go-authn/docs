@@ -99,7 +99,9 @@ avant la mise à jour.
 
 `token_type = "any_unsafe_accept_id_tokens"` est la dérogation, comparée
 exactement : elle accepte tout JWT que l'émetteur signe pour l'audience avec un
-`typ` absent, `JWT` ou `at+jwt`, et n'exige pas ces revendications. `authnd
+`typ` absent, `JWT` ou `at+jwt`, et n'exige pas les quatre revendications
+ajoutées en v0.25.0 (`sub`, `client_id`, `iat`, `jti`) ; `iss`, `aud` et `exp`
+restent contrôlées par la bibliothèque. `authnd
 check` avertit quand elle est posée.
 
 ## La découverte a lieu au démarrage {#discovery-happens-at-startup}

@@ -99,7 +99,9 @@ bind se rechaza. Configure el emisor para que los emita antes de actualizar.
 
 `token_type = "any_unsafe_accept_id_tokens"` es la exclusión voluntaria, comparada
 exactamente: acepta cualquier JWT que el emisor firme para la audiencia con `typ`
-ausente, `JWT` o `at+jwt`, y no exige esos claims. `authnd check` avisa cuando
+ausente, `JWT` o `at+jwt`, y no exige los cuatro claims añadidos en v0.25.0
+(`sub`, `client_id`, `iat`, `jti`); la biblioteca sigue comprobando `iss`, `aud`
+y `exp`. `authnd check` avisa cuando
 está activada.
 
 ## El descubrimiento ocurre al arrancar {#discovery-happens-at-startup}

@@ -69,7 +69,7 @@ supportedSASLMechanisms: OAUTHBEARER
 
 v0.25.0 以降は、RFC 9068 2.2 が必須とするクレーム `iss`、`exp`、`aud`、`sub`、`client_id`、`iat`、`jti` もトークンに含まれていなければなりません。欠けている、`null`、空、空白のみ、または型が誤っているクレームは欠落とみなされ、バインドは拒否されます。アップグレード前に、発行者がこれらを出力するよう設定してください。
 
-`token_type = "any_unsafe_accept_id_tokens"` はオプトアウトで、完全一致で判定されます。発行者がこの audience 向けに署名した、`typ` が無い、`JWT`、または `at+jwt` の JWT をすべて受け入れ、これらのクレームを要求しません。設定されていると `authnd check` が警告します。
+`token_type = "any_unsafe_accept_id_tokens"` はオプトアウトで、完全一致で判定されます。発行者がこの audience 向けに署名した、`typ` が無い、`JWT`、または `at+jwt` の JWT をすべて受け入れ、v0.25.0 で加わった 4 つのクレーム（`sub`、`client_id`、`iat`、`jti`）は要求しません。`iss`、`aud`、`exp` はライブラリが引き続き検査します。設定されていると `authnd check` が警告します。
 
 ## ディスカバリーは起動時に行われる {#discovery-happens-at-startup}
 

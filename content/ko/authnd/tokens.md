@@ -70,7 +70,7 @@ supportedSASLMechanisms: OAUTHBEARER
 
 v0.25.0부터는 토큰에 RFC 9068 2.2가 필수로 정한 클레임 `iss`, `exp`, `aud`, `sub`, `client_id`, `iat`, `jti`도 있어야 합니다. 없거나 `null`이거나 비어 있거나 공백뿐이거나 형식이 틀린 클레임은 누락으로 간주되어 바인드가 거부됩니다. 업그레이드 전에 발급자가 이를 내놓도록 설정하십시오.
 
-`token_type = "any_unsafe_accept_id_tokens"`는 옵트아웃이며 정확히 일치해야 합니다. 발급자가 이 audience용으로 서명한 JWT 중 `typ`이 없거나 `JWT` 또는 `at+jwt`인 것을 모두 받아들이고, 이 클레임들을 요구하지 않습니다. 설정되어 있으면 `authnd check`가 경고합니다.
+`token_type = "any_unsafe_accept_id_tokens"`는 옵트아웃이며 정확히 일치해야 합니다. 발급자가 이 audience용으로 서명한 JWT 중 `typ`이 없거나 `JWT` 또는 `at+jwt`인 것을 모두 받아들이고, v0.25.0에서 추가된 네 클레임(`sub`, `client_id`, `iat`, `jti`)은 요구하지 않습니다. `iss`, `aud`, `exp`는 라이브러리가 계속 검사합니다. 설정되어 있으면 `authnd check`가 경고합니다.
 
 ## 디스커버리는 시작할 때 일어납니다 {#discovery-happens-at-startup}
 
