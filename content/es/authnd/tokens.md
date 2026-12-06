@@ -35,6 +35,7 @@ oidc {
   # local_domain = "univ-a.example"   optional, one of domains: its people are published under their bare name
   # jwks_url       = "…"                    skips discovery, for a provider that does not publish it
   # allow_plaintext = true                  only when TLS is terminated in front of this process
+  # token_type = "any_unsafe_accept_id_tokens"   opt-out, see "Only access tokens bind" below
 }
 ```
 
@@ -82,6 +83,24 @@ puede hacer bind: configure el emisor para que libere un claim con ámbito.
 {{< /callout >}}
 
 **La comparación pliega solo las mayúsculas ASCII** (desde v0.17.0), como el `ScopedName` de go-authn/oidc: `Kate@univ-a.example` con un signo Kelvin (U+212A) es otra cuenta en el emisor y ya no se vincula como `kate`. Antes, la búsqueda y la comparación del authzid usaban el plegado de mayúsculas Unicode.
+
+## Solo los tokens de acceso hacen bind {#access-tokens-only}
+
+Por defecto (`token_type = "at+jwt"`, desde v0.24.0) la cabecera `typ` del token
+debe ser `at+jwt` o `application/at+jwt`, como exige RFC 9068 4 a un servidor de
+recursos. Sin esa comprobación, un token de identidad (ID token) emitido para
+esta audiencia (el client id) haría bind como la persona que nombra. Cualquier
+otro `typ`, incluido `JWT`, se rechaza con `invalid_token`.
+
+Desde v0.25.0 el token debe llevar además los claims que RFC 9068 2.2 hace
+obligatorios: `iss`, `exp`, `aud`, `sub`, `client_id`, `iat` y `jti`. Un claim
+ausente, `null`, vacío, en blanco o de tipo incorrecto cuenta como ausente y el
+bind se rechaza. Configure el emisor para que los emita antes de actualizar.
+
+`token_type = "any_unsafe_accept_id_tokens"` es la exclusión voluntaria, comparada
+exactamente: acepta cualquier JWT que el emisor firme para la audiencia con `typ`
+ausente, `JWT` o `at+jwt`, y no exige esos claims. `authnd check` avisa cuando
+está activada.
 
 ## El descubrimiento ocurre al arrancar {#discovery-happens-at-startup}
 

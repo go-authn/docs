@@ -32,6 +32,7 @@ oidc {
   # local_domain = "univ-a.example"   optional, one of domains: its people are published under their bare name
   # jwks_url       = "…"                    skips discovery, for a provider that does not publish it
   # allow_plaintext = true                  only when TLS is terminated in front of this process
+  # token_type = "any_unsafe_accept_id_tokens"   opt-out, see "Only access tokens bind" below
 }
 ```
 
@@ -61,6 +62,14 @@ supportedSASLMechanisms: OAUTHBEARER
 {{< /callout >}}
 
 **比較で畳み込まれるのは ASCII の大文字小文字のみです** (v0.17.0 から)。go-authn/oidc の `ScopedName` と同じです。ケルビン記号 (U+212A) を使った `Kate@univ-a.example` は発行者側では別のアカウントであり、`kate` として bind されなくなりました。以前は、検索と authzid の比較に Unicode の大文字小文字の畳み込みが使われていました。
+
+## バインドできるのはアクセストークンだけ {#access-tokens-only}
+
+既定（`token_type = "at+jwt"`、v0.24.0 以降）では、トークンの `typ` ヘッダーが `at+jwt` または `application/at+jwt` でなければなりません。これは RFC 9068 4 がリソースサーバーに求めるものです。この確認がなければ、この audience（クライアント ID）向けに発行された ID トークンが、そこに書かれた人としてバインドされてしまいます。`JWT` を含む他の `typ` は `invalid_token` で拒否されます。
+
+v0.25.0 以降は、RFC 9068 2.2 が必須とするクレーム `iss`、`exp`、`aud`、`sub`、`client_id`、`iat`、`jti` もトークンに含まれていなければなりません。欠けている、`null`、空、空白のみ、または型が誤っているクレームは欠落とみなされ、バインドは拒否されます。アップグレード前に、発行者がこれらを出力するよう設定してください。
+
+`token_type = "any_unsafe_accept_id_tokens"` はオプトアウトで、完全一致で判定されます。発行者がこの audience 向けに署名した、`typ` が無い、`JWT`、または `at+jwt` の JWT をすべて受け入れ、これらのクレームを要求しません。設定されていると `authnd check` が警告します。
 
 ## ディスカバリーは起動時に行われる {#discovery-happens-at-startup}
 

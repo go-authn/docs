@@ -33,6 +33,7 @@ oidc {
   # local_domain = "univ-a.example"   optional, one of domains: its people are published under their bare name
   # jwks_url       = "…"                    skips discovery, for a provider that does not publish it
   # allow_plaintext = true                  only when TLS is terminated in front of this process
+  # token_type = "any_unsafe_accept_id_tokens"   opt-out, see "Only access tokens bind" below
 }
 ```
 
@@ -62,6 +63,14 @@ supportedSASLMechanisms: OAUTHBEARER
 {{< /callout >}}
 
 **비교에서 접는 것은 ASCII 대소문자뿐입니다** (v0.17.0부터). go-authn/oidc의 `ScopedName`과 같습니다. 켈빈 기호(U+212A)를 쓴 `Kate@univ-a.example`는 발급자에게는 다른 계정이며 더 이상 `kate`로 bind되지 않습니다. 이전에는 조회와 authzid 비교에 유니코드 대소문자 접기가 사용되었습니다.
+
+## 액세스 토큰만 바인드됩니다 {#access-tokens-only}
+
+기본값(`token_type = "at+jwt"`, v0.24.0부터)에서는 토큰의 `typ` 헤더가 `at+jwt` 또는 `application/at+jwt`여야 합니다. RFC 9068 4가 리소스 서버에 요구하는 것입니다. 이 검사가 없으면 이 audience(클라이언트 ID)용으로 발급된 ID 토큰이 그 토큰에 적힌 사람으로 바인드됩니다. `JWT`를 포함한 다른 `typ`은 `invalid_token`으로 거부됩니다.
+
+v0.25.0부터는 토큰에 RFC 9068 2.2가 필수로 정한 클레임 `iss`, `exp`, `aud`, `sub`, `client_id`, `iat`, `jti`도 있어야 합니다. 없거나 `null`이거나 비어 있거나 공백뿐이거나 형식이 틀린 클레임은 누락으로 간주되어 바인드가 거부됩니다. 업그레이드 전에 발급자가 이를 내놓도록 설정하십시오.
+
+`token_type = "any_unsafe_accept_id_tokens"`는 옵트아웃이며 정확히 일치해야 합니다. 발급자가 이 audience용으로 서명한 JWT 중 `typ`이 없거나 `JWT` 또는 `at+jwt`인 것을 모두 받아들이고, 이 클레임들을 요구하지 않습니다. 설정되어 있으면 `authnd check`가 경고합니다.
 
 ## 디스커버리는 시작할 때 일어납니다 {#discovery-happens-at-startup}
 
