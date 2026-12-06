@@ -35,6 +35,7 @@ oidc {
   # local_domain = "univ-a.example"   optional, one of domains: its people are published under their bare name
   # jwks_url       = "…"                    skips discovery, for a provider that does not publish it
   # allow_plaintext = true                  only when TLS is terminated in front of this process
+  # token_type = "any_unsafe_accept_id_tokens"   opt-out, see "Only access tokens bind" below
 }
 ```
 
@@ -64,6 +65,14 @@ supportedSASLMechanisms: OAUTHBEARER
 {{< /callout >}}
 
 **比较时只折叠 ASCII 大小写**（自 v0.17.0 起），与 go-authn/oidc 的 `ScopedName` 相同：带开尔文符号（U+212A）的 `Kate@univ-a.example` 在颁发方处是另一个账户，不再作为 `kate` bind。此前，查找和 authzid 的比较使用的是 Unicode 大小写折叠。
+
+## 只有访问令牌能够绑定 {#access-tokens-only}
+
+默认（`token_type = "at+jwt"`，自 v0.24.0 起）要求令牌的 `typ` 头为 `at+jwt` 或 `application/at+jwt`，这是 RFC 9068 4 对资源服务器的要求。没有这项检查，为本受众（客户端 ID）签发的 ID 令牌会被绑定为它所指的那个人。其他任何 `typ`（包括 `JWT`）都会以 `invalid_token` 被拒绝。
+
+自 v0.25.0 起，令牌还必须带有 RFC 9068 2.2 规定的必需声明：`iss`、`exp`、`aud`、`sub`、`client_id`、`iat` 和 `jti`。缺失、为 `null`、为空、仅含空白或类型错误的声明都视为缺失，绑定被拒绝。升级前请先配置签发者输出这些声明。
+
+`token_type = "any_unsafe_accept_id_tokens"` 是退出选项，按原样精确匹配：它接受签发者为该受众签名的、`typ` 缺失、为 `JWT` 或 `at+jwt` 的任何 JWT，并且不要求这些声明。设置后 `authnd check` 会发出警告。
 
 ## 发现在启动时进行 {#discovery-happens-at-startup}
 

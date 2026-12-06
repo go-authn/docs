@@ -35,6 +35,7 @@ oidc {
   # local_domain = "univ-a.example"   optional, one of domains: its people are published under their bare name
   # jwks_url       = "…"                    skips discovery, for a provider that does not publish it
   # allow_plaintext = true                  only when TLS is terminated in front of this process
+  # token_type = "any_unsafe_accept_id_tokens"   opt-out, see "Only access tokens bind" below
 }
 ```
 
@@ -81,6 +82,25 @@ une revendication avec portée.
 {{< /callout >}}
 
 **La comparaison ne replie que la casse ASCII** (depuis la v0.17.0), comme le `ScopedName` de go-authn/oidc : `Kate@univ-a.example` avec un signe Kelvin (U+212A) est un autre compte chez l'émetteur et ne se lie plus comme `kate`. La recherche et la comparaison de l'authzid utilisaient auparavant le repli de casse Unicode.
+
+## Seuls les jetons d'accès se lient {#access-tokens-only}
+
+Par défaut (`token_type = "at+jwt"`, depuis v0.24.0) l'en-tête `typ` du jeton
+doit valoir `at+jwt` ou `application/at+jwt`, comme RFC 9068 4 l'exige d'un
+serveur de ressources. Sans ce contrôle, un jeton d'identité (ID token) émis
+pour cette audience (le client id) se lierait comme la personne qu'il nomme.
+Tout autre `typ`, `JWT` compris, est refusé avec `invalid_token`.
+
+Depuis v0.25.0 le jeton doit aussi porter les revendications que RFC 9068 2.2
+rend obligatoires : `iss`, `exp`, `aud`, `sub`, `client_id`, `iat` et `jti`. Une
+revendication absente, `null`, vide, blanche ou de mauvais type compte comme
+absente et la liaison est refusée. Configurez l'émetteur pour qu'il les émette
+avant la mise à jour.
+
+`token_type = "any_unsafe_accept_id_tokens"` est la dérogation, comparée
+exactement : elle accepte tout JWT que l'émetteur signe pour l'audience avec un
+`typ` absent, `JWT` ou `at+jwt`, et n'exige pas ces revendications. `authnd
+check` avertit quand elle est posée.
 
 ## La découverte a lieu au démarrage {#discovery-happens-at-startup}
 

@@ -35,6 +35,7 @@ oidc {
   # local_domain = "univ-a.example"   optional, one of domains: its people are published under their bare name
   # jwks_url       = "…"                    skips discovery, for a provider that does not publish it
   # allow_plaintext = true                  only when TLS is terminated in front of this process
+  # token_type = "any_unsafe_accept_id_tokens"   opt-out, see "Only access tokens bind" below
 }
 ```
 
@@ -80,6 +81,24 @@ unscoped can no longer bind: configure the issuer to release a scoped claim.
 {{< /callout >}}
 
 **The comparison folds ASCII case only** (since v0.17.0), as go-authn/oidc's `ScopedName` does: `Kate@univ-a.example` with a Kelvin sign (U+212A) is a different account at the issuer and no longer binds as `kate`. The lookup and the authzid comparison used Unicode case folding before.
+
+## Only access tokens bind {#access-tokens-only}
+
+By default (`token_type = "at+jwt"`, since v0.24.0) the token's `typ` header must
+be `at+jwt` or `application/at+jwt`, as RFC 9068 4 requires of a resource
+server. Without that check, an ID token issued for this audience (the client
+id) would bind as the person it names. Any other `typ`, including `JWT`, is
+refused with `invalid_token`.
+
+From v0.25.0 the token must also carry the claims RFC 9068 2.2 makes
+mandatory: `iss`, `exp`, `aud`, `sub`, `client_id`, `iat` and `jti`. A claim
+that is missing, `null`, empty, blank or of the wrong type counts as missing,
+and the bind is refused. Configure the issuer to emit them before upgrading.
+
+`token_type = "any_unsafe_accept_id_tokens"` is the opt-out, matched exactly: it
+accepts any JWT the issuer signs for the audience whose `typ` is absent, `JWT`
+or `at+jwt`, and does not require those claims. `authnd check` warns when it is
+set.
 
 ## Discovery happens at startup
 

@@ -35,6 +35,7 @@ oidc {
   # local_domain = "univ-a.example"   optional, one of domains: its people are published under their bare name
   # jwks_url       = "…"                    skips discovery, for a provider that does not publish it
   # allow_plaintext = true                  only when TLS is terminated in front of this process
+  # token_type = "any_unsafe_accept_id_tokens"   opt-out, see "Only access tokens bind" below
 }
 ```
 
@@ -81,6 +82,25 @@ Claim mit Bereich freigibt.
 {{< /callout >}}
 
 **Der Vergleich faltet nur die ASCII-Groß-/Kleinschreibung** (seit v0.17.0), wie `ScopedName` von go-authn/oidc: `Kate@univ-a.example` mit einem Kelvin-Zeichen (U+212A) ist beim Aussteller ein anderes Konto und bindet nicht mehr als `kate`. Die Suche und der Vergleich der authzid verwendeten vorher die Unicode-Faltung.
+
+## Nur Access-Tokens binden {#access-tokens-only}
+
+Standardmäßig (`token_type = "at+jwt"`, seit v0.24.0) muss der `typ`-Header des
+Tokens `at+jwt` oder `application/at+jwt` sein, wie RFC 9068 4 es von einem
+Resource Server verlangt. Ohne diese Prüfung würde ein für diese Audience (die
+Client-ID) ausgestelltes ID-Token als die Person binden, die es nennt. Jeder
+andere `typ`, auch `JWT`, wird mit `invalid_token` abgelehnt.
+
+Ab v0.25.0 muss das Token außerdem die Claims tragen, die RFC 9068 2.2
+vorschreibt: `iss`, `exp`, `aud`, `sub`, `client_id`, `iat` und `jti`. Ein
+Claim, der fehlt, `null`, leer, nur aus Leerraum oder vom falschen Typ ist,
+gilt als fehlend, und der Bind wird abgelehnt. Konfigurieren Sie den Aussteller
+vor dem Upgrade so, dass er sie ausgibt.
+
+`token_type = "any_unsafe_accept_id_tokens"` ist das Opt-out, exakt verglichen:
+Es akzeptiert jedes JWT, das der Aussteller für die Audience signiert und dessen
+`typ` fehlt, `JWT` oder `at+jwt` ist, und verlangt diese Claims nicht.
+`authnd check` warnt, wenn es gesetzt ist.
 
 ## Die Discovery findet beim Start statt {#discovery-happens-at-startup}
 
