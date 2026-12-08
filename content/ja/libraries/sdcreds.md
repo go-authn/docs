@@ -12,8 +12,13 @@ tags: [libraries, sdcreds, secrets, s6]
 s6 が監視するサービスに同じ `$CREDENTIALS_DIRECTORY` を与えるヘルパーを備えています。
 
 対応する鍵は **null**、**host**(`/var/lib/systemd/credential.secret`)、
-**host-scoped**(`--uid` / `--user`)です。TPM2 と公開鍵のクレデンシャルは認識された上で
-`*UnsupportedModeError` により拒否され、推測は一切行われません。
+**host-scoped**(`--uid` / `--user`)です。さらに、**復号のみ**で **tpm2** と **host+tpm2**(固定された SRK を含む)を、
+[go-tpm2](https://github.com/go-tpm2/tpm2) v0.13.0 を介して純粋な Go で扱えます
+(swtpm と systemd 262.2 で検証済み)。PIN、公開鍵ポリシー(`tpm2+public-key`)、
+pcrlock が必要な TPM2 モードと、暗号化されたシードを持つブロブ(インポートされたオブジェクト)は
+`*UnsupportedModeError` により拒否されます。`sdcreds encrypt` は TPM2 を拒否します。
+推測は一切行われません。`--tpm2-device`(`auto`、`/dev` のパス、`device:PATH`、
+`swtpm:host=H,port=P`)で TPM を選びます。
 
 ## インストール {#install}
 
@@ -21,7 +26,7 @@ s6 が監視するサービスに同じ `$CREDENTIALS_DIRECTORY` を与えるヘ
 go install github.com/go-authn/sdcreds/cmd/sdcreds@latest
 ```
 
-これらのページが説明するバージョンは v0.4.4 です。32 ビット OpenBSD（i386、armv7）は拒否されます。マウントのレイアウト（`mfsArgsSize` 144 とマウント構造体）は amd64 と arm64 の LP64 のもので、32 ビットのヘッダーとは照合していないため、ビルドは意図的に失敗します。
+これらのページが説明するバージョンは v0.5.0 です。32 ビット OpenBSD（i386、armv7）は拒否されます。マウントのレイアウト（`mfsArgsSize` 144 とマウント構造体）は amd64 と arm64 の LP64 のもので、32 ビットのヘッダーとは照合していないため、ビルドは意図的に失敗します。
 
 ## コマンドライン {#cli}
 
@@ -214,7 +219,7 @@ CI ではこれを設定しているため、バイナリがないと失敗に�
 
 - マシン ID が一致しないホストシークレットは**拒否**されます(`ErrHostKeyMachine`)。
   systemd はそれを削除します。
-- `--with-key=auto` は `host` を意味します。ここには TPM2 がありません。
+- `--with-key=auto` は暗号化時に `host` を意味します。TPM2 のクレデンシャルはここで開けますが、封印はできません。
 - null 鍵で封印されたクレデンシャルには秘匿性がありません。`sdcreds decrypt` は
   `--allow-null` を指定しない限り、どのマシンでもそれを拒否します(systemd は代わりに
   TPM2 と SecureBoot の状態を参照します。そのライブラリのポリシー `SystemNullPolicy` は

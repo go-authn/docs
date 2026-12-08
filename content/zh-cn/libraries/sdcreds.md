@@ -12,8 +12,12 @@ tags: [libraries, sdcreds, secrets, s6]
 监管的服务提供同样的 `$CREDENTIALS_DIRECTORY`。
 
 支持的密钥：**null**、**host**（`/var/lib/systemd/credential.secret`）和
-**host-scoped**（`--uid` / `--user`）。TPM2 和公钥凭据会被识别并以
-`*UnsupportedModeError` 拒绝；不做任何猜测。
+**host-scoped**（`--uid` / `--user`）。另外，仅用于**解密**时支持 **tpm2** 和 **host+tpm2**（含固定的 SRK），
+通过 [go-tpm2](https://github.com/go-tpm2/tpm2) v0.13.0 以纯 Go 实现，已用 swtpm 和
+systemd 262.2 测试。需要 PIN、公钥策略（`tpm2+public-key`）或 pcrlock 的 TPM2 模式，
+以及带有加密种子的 blob（导入的对象），都会以 `*UnsupportedModeError` 拒绝；
+`sdcreds encrypt` 拒绝 TPM2。不做任何猜测。用 `--tpm2-device`（`auto`、`/dev` 路径、
+`device:PATH` 或 `swtpm:host=H,port=P`）选择 TPM。
 
 ## 安装 {#install}
 
@@ -21,7 +25,7 @@ tags: [libraries, sdcreds, secrets, s6]
 go install github.com/go-authn/sdcreds/cmd/sdcreds@latest
 ```
 
-这些页面所描述的版本是 v0.4.4。32 位 OpenBSD（i386、armv7）会被拒绝：构建会有意失败，因为挂载布局（`mfsArgsSize` 144 和挂载结构）是 amd64 与 arm64 的 LP64 布局，尚未对照 32 位头文件检查。
+这些页面所描述的版本是 v0.5.0。32 位 OpenBSD（i386、armv7）会被拒绝：构建会有意失败，因为挂载布局（`mfsArgsSize` 144 和挂载结构）是 amd64 与 arm64 的 LP64 布局，尚未对照 32 位头文件检查。
 
 ## 命令行 {#cli}
 
@@ -182,7 +186,7 @@ docker run --rm --privileged -e SDCREDS_REQUIRE_SYSTEMD=1 -e SDCREDS_S6_INTEGRAT
 ## 与 systemd 的差异 {#deviations}
 
 - 机器 ID 不匹配的主机密钥会被**拒绝**（`ErrHostKeyMachine`）；systemd 则会将其删除。
-- `--with-key=auto` 表示 `host`：这里没有 TPM2。
+- `--with-key=auto` 在加密时表示 `host`：TPM2 凭据在这里可以打开，但不能封存。
 - 用 null 密钥封存的凭据没有保密性：除非给出 `--allow-null`，`sdcreds decrypt` 在任何机器上
   都会拒绝它（systemd 则会查询 TPM2 和 SecureBoot 的状态；该库策略 `SystemNullPolicy`
   不被 CLI 使用）。

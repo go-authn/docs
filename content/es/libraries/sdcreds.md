@@ -14,8 +14,14 @@ ayudante que da a un servicio supervisado por s6 el mismo
 `$CREDENTIALS_DIRECTORY`.
 
 Claves admitidas: **null**, **host** (`/var/lib/systemd/credential.secret`) y
-**host-scoped** (`--uid` / `--user`). Las credenciales TPM2 y de clave pública se
-reconocen y se rechazan con `*UnsupportedModeError`; no se adivina nada.
+**host-scoped** (`--uid` / `--user`) y, solo para **descifrar**, **tpm2** y
+**host+tpm2** (incluida una SRK fijada), en Go puro mediante
+[go-tpm2](https://github.com/go-tpm2/tpm2) v0.13.0, probados con swtpm y systemd
+262.2. Los modos TPM2 que exigen un PIN, una política de clave pública
+(`tpm2+public-key`) o pcrlock se rechazan con `*UnsupportedModeError`, igual que
+un blob con una semilla cifrada (objeto importado); `sdcreds encrypt` rechaza
+TPM2. No se adivina nada. `--tpm2-device` elige el TPM (`auto`, una ruta `/dev`,
+`device:PATH` o `swtpm:host=H,port=P`).
 
 ## Instalación {#install}
 
@@ -23,7 +29,7 @@ reconocen y se rechazan con `*UnsupportedModeError`; no se adivina nada.
 go install github.com/go-authn/sdcreds/cmd/sdcreds@latest
 ```
 
-La versión que describen estas páginas es la v0.4.4. OpenBSD de 32 bits (i386, armv7) se
+La versión que describen estas páginas es la v0.5.0. OpenBSD de 32 bits (i386, armv7) se
 rechaza: la compilación falla a propósito, porque la disposición del montaje (`mfsArgsSize` 144 y
 las estructuras de montaje) es la LP64 de amd64 y arm64 y no se ha comprobado con las cabeceras
 de 32 bits.
@@ -260,7 +266,7 @@ interoperabilidad.
 
 - Un secreto de host cuyo identificador de máquina no coincide se **rechaza**
   (`ErrHostKeyMachine`); systemd lo elimina.
-- `--with-key=auto` significa `host`: aquí no hay TPM2.
+- `--with-key=auto` significa `host` al cifrar: las credenciales TPM2 se abren aquí, pero no se sellan.
 - Una credencial sellada con la clave null no tiene secreto: `sdcreds decrypt` la
   rechaza en cualquier máquina salvo que se indique `--allow-null` (systemd, en
   cambio, consulta el estado de TPM2 y SecureBoot; esa política de la

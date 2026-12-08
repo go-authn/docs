@@ -13,8 +13,12 @@ systemd가 없다면?** `sdcreds`는
 서비스에 동일한 `$CREDENTIALS_DIRECTORY`를 제공하는 도우미를 갖추고 있습니다.
 
 지원하는 키는 **null**, **host**(`/var/lib/systemd/credential.secret`),
-**host-scoped**(`--uid` / `--user`)입니다. TPM2 및 공개 키 자격 증명은 인식된 뒤
-`*UnsupportedModeError`로 거부되며, 추측하는 일은 없습니다.
+**host-scoped**(`--uid` / `--user`)입니다. 또한 **복호화에 한해** **tpm2**와 **host+tpm2**(고정된 SRK 포함)를
+[go-tpm2](https://github.com/go-tpm2/tpm2) v0.13.0을 통해 순수 Go로 지원하며,
+swtpm과 systemd 262.2로 검증했습니다. PIN, 공개 키 정책(`tpm2+public-key`), pcrlock이
+필요한 TPM2 모드와 암호화된 시드를 가진 블롭(가져온 객체)은 `*UnsupportedModeError`로
+거부됩니다. `sdcreds encrypt`는 TPM2를 거부합니다. 추측하는 일은 없습니다.
+`--tpm2-device`(`auto`, `/dev` 경로, `device:PATH`, `swtpm:host=H,port=P`)로 TPM을 고릅니다.
 
 ## 설치 {#install}
 
@@ -22,7 +26,7 @@ systemd가 없다면?** `sdcreds`는
 go install github.com/go-authn/sdcreds/cmd/sdcreds@latest
 ```
 
-이 페이지가 설명하는 버전은 v0.4.4입니다. 32비트 OpenBSD(i386, armv7)는 거부됩니다. 마운트 레이아웃(`mfsArgsSize` 144와 마운트 구조체)은 amd64와 arm64의 LP64 레이아웃이며 32비트 헤더와 대조하지 않았으므로, 빌드는 의도적으로 실패합니다.
+이 페이지가 설명하는 버전은 v0.5.0입니다. 32비트 OpenBSD(i386, armv7)는 거부됩니다. 마운트 레이아웃(`mfsArgsSize` 144와 마운트 구조체)은 amd64와 arm64의 LP64 레이아웃이며 32비트 헤더와 대조하지 않았으므로, 빌드는 의도적으로 실패합니다.
 
 ## 명령줄 {#cli}
 
@@ -217,7 +221,7 @@ CI는 이를 설정하므로 바이너리가 없으면 그곳에서는 실패입
 
 - 머신 ID가 일치하지 않는 호스트 시크릿은 **거부**됩니다(`ErrHostKeyMachine`).
   systemd는 이를 삭제합니다.
-- `--with-key=auto`는 `host`를 뜻합니다. 여기에는 TPM2가 없습니다.
+- `--with-key=auto`는 암호화 시 `host`를 뜻합니다. TPM2 자격 증명은 여기서 열 수 있지만 봉인할 수는 없습니다.
 - null 키로 봉인된 자격 증명에는 기밀성이 없습니다. `sdcreds decrypt`는
   `--allow-null`을 지정하지 않으면 모든 머신에서 이를 거부합니다(systemd는 대신
   TPM2와 SecureBoot 상태를 확인합니다. 그 라이브러리 정책인 `SystemNullPolicy`는
