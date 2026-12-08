@@ -186,7 +186,7 @@ docker run --rm --privileged -e SDCREDS_REQUIRE_SYSTEMD=1 -e SDCREDS_S6_INTEGRAT
 ## 与 systemd 的差异 {#deviations}
 
 - 机器 ID 不匹配的主机密钥会被**拒绝**（`ErrHostKeyMachine`）；systemd 则会将其删除。
-- `--with-key=auto` 在加密时表示 `host`：TPM2 凭据在这里可以打开，但不能封装。
+- `--with-key=auto` 在加密时表示 `host`：TPM2 凭据在这里可以打开，但不能封存。
 - 用 null 密钥封存的凭据没有保密性：除非给出 `--allow-null`，`sdcreds decrypt` 在任何机器上
   都会拒绝它（systemd 则会查询 TPM2 和 SecureBoot 的状态；该库策略 `SystemNullPolicy`
   不被 CLI 使用）。
