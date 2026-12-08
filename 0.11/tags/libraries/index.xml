@@ -1000,8 +1000,10 @@ of truth for this page. BSD 3-Clause.&lt;/p&gt;</description></item><item><title
 &lt;p&gt;&lt;strong&gt;What if a service needs the credentials a systemd unit gets from&lt;code&gt;LoadCredentialEncrypted=&lt;/code&gt;, and there is no systemd?&lt;/strong&gt; &lt;code&gt;sdcreds&lt;/code&gt; reads and
 writes the &lt;a href="https://systemd.io/CREDENTIALS/" target="_blank" rel="noopener"&gt;systemd credential&lt;/a&gt; format(&lt;code&gt;systemd-creds encrypt&lt;/code&gt; / &lt;code&gt;decrypt&lt;/code&gt;) from Go, with a command line and a helper
 that gives an s6-supervised service the same &lt;code&gt;$CREDENTIALS_DIRECTORY&lt;/code&gt;.&lt;/p&gt;
-&lt;p&gt;Supported keys: &lt;strong&gt;null&lt;/strong&gt;, &lt;strong&gt;host&lt;/strong&gt; (&lt;code&gt;/var/lib/systemd/credential.secret&lt;/code&gt;) and&lt;strong&gt;host-scoped&lt;/strong&gt; (&lt;code&gt;--uid&lt;/code&gt; / &lt;code&gt;--user&lt;/code&gt;). TPM2 and public-key credentials are
-recognised and refused with &lt;code&gt;*UnsupportedModeError&lt;/code&gt;; nothing is guessed.&lt;/p&gt;
+&lt;p&gt;Supported keys: &lt;strong&gt;null&lt;/strong&gt;, &lt;strong&gt;host&lt;/strong&gt; (&lt;code&gt;/var/lib/systemd/credential.secret&lt;/code&gt;) and&lt;strong&gt;host-scoped&lt;/strong&gt; (&lt;code&gt;--uid&lt;/code&gt; / &lt;code&gt;--user&lt;/code&gt;), and, to &lt;strong&gt;decrypt&lt;/strong&gt; only, &lt;strong&gt;tpm2&lt;/strong&gt; and&lt;strong&gt;host+tpm2&lt;/strong&gt; (including a pinned SRK), in pure Go through&lt;a href="https://github.com/go-tpm2/tpm2" target="_blank" rel="noopener"&gt;go-tpm2&lt;/a&gt; v0.13.0, tested against swtpm and
+systemd 262.2. TPM2 modes that need a PIN, a public-key policy(&lt;code&gt;tpm2+public-key&lt;/code&gt;) or pcrlock are refused with &lt;code&gt;*UnsupportedModeError&lt;/code&gt;, as is a
+blob carrying an encrypted seed (an imported object); &lt;code&gt;sdcreds encrypt&lt;/code&gt; refuses
+TPM2. Nothing is guessed. Use &lt;code&gt;--tpm2-device&lt;/code&gt; (&lt;code&gt;auto&lt;/code&gt;, a &lt;code&gt;/dev&lt;/code&gt; path,&lt;code&gt;device:PATH&lt;/code&gt; or &lt;code&gt;swtpm:host=H,port=P&lt;/code&gt;) to choose the TPM.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="install"&gt;Install&lt;span class="hx:absolute hx:-mt-20" id="install"&gt;&lt;/span&gt;
 &lt;a href="#install" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;go install github.com/go-authn/sdcreds/cmd/sdcreds@latest&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
@@ -1016,7 +1018,7 @@ data-copied-label="Copied!"
 &lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;The version these pages describe is v0.4.4. 32-bit OpenBSD (i386, armv7) is refused: the build
+&lt;p&gt;The version these pages describe is v0.5.0. 32-bit OpenBSD (i386, armv7) is refused: the build
 fails on purpose, because the mount layout (&lt;code&gt;mfsArgsSize&lt;/code&gt; 144 and the mount structures) is the
 LP64 one of amd64 and arm64 and has not been checked against the 32-bit headers.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="cli"&gt;Command line&lt;span class="hx:absolute hx:-mt-20" id="cli"&gt;&lt;/span&gt;
@@ -1247,7 +1249,8 @@ covered by the library tests only, not by interop vectors.&lt;/p&gt;
 &lt;a href="#deviations" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
 &lt;li&gt;A host secret whose machine id does not match is &lt;strong&gt;refused&lt;/strong&gt;
 (&lt;code&gt;ErrHostKeyMachine&lt;/code&gt;); systemd removes it.&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;--with-key=auto&lt;/code&gt; means &lt;code&gt;host&lt;/code&gt;: there is no TPM2 here.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--with-key=auto&lt;/code&gt; means &lt;code&gt;host&lt;/code&gt; when encrypting: TPM2 credentials can be
+opened but not sealed here.&lt;/li&gt;
 &lt;li&gt;A credential sealed with the null key has no secrecy: &lt;code&gt;sdcreds decrypt&lt;/code&gt;
 refuses it on every machine unless &lt;code&gt;--allow-null&lt;/code&gt; is given (systemd instead
 consults the TPM2 and SecureBoot state; that library policy,&lt;code&gt;SystemNullPolicy&lt;/code&gt;, is not used by the CLI).&lt;/li&gt;
@@ -2181,7 +2184,7 @@ modules that are published, versioned and tested on their own. Each answers&lt;s
 &lt;tr&gt;
 &lt;td&gt;&lt;a href="https://go-authn.github.io/docs/0.11/libraries/sdcreds/"&gt;sdcreds&lt;/a&gt;&lt;/td&gt;
 &lt;td&gt;how is a systemd credential read and written without systemd, and how does an s6 service get its &lt;code&gt;$CREDENTIALS_DIRECTORY&lt;/code&gt;?&lt;/td&gt;
-&lt;td&gt;v0.4.4&lt;/td&gt;
+&lt;td&gt;v0.5.0&lt;/td&gt;
 &lt;td&gt;&lt;code&gt;github.com/go-authn/sdcreds&lt;/code&gt;&lt;/td&gt;
 &lt;/tr&gt;
 &lt;/tbody&gt;

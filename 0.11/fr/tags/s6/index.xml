@@ -1,8 +1,10 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>go-authn – S6</title><link>https://go-authn.github.io/docs/0.11/fr/tags/s6/</link><description>Recent content in S6 on go-authn</description><generator>Hugo -- gohugo.io</generator><language>fr</language><atom:link href="https://go-authn.github.io/docs/0.11/fr/tags/s6/index.xml" rel="self" type="application/rss+xml"/><item><title>sdcreds — les credentials systemd, sans systemd</title><link>https://go-authn.github.io/docs/0.11/fr/libraries/sdcreds/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://go-authn.github.io/docs/0.11/fr/libraries/sdcreds/</guid><description>
 &lt;p&gt;&lt;strong&gt;Et si un service a besoin des credentials qu&amp;rsquo;une unité systemd reçoit par&lt;code&gt;LoadCredentialEncrypted=&lt;/code&gt;, sans systemd ?&lt;/strong&gt; &lt;code&gt;sdcreds&lt;/code&gt; lit et écrit le format de&lt;a href="https://systemd.io/CREDENTIALS/" target="_blank" rel="noopener"&gt;credential systemd&lt;/a&gt; (&lt;code&gt;systemd-creds encrypt&lt;/code&gt; /&lt;code&gt;decrypt&lt;/code&gt;) depuis Go, avec une ligne de commande et un assistant qui donne à un
 service supervisé par s6 le même &lt;code&gt;$CREDENTIALS_DIRECTORY&lt;/code&gt;.&lt;/p&gt;
-&lt;p&gt;Clés prises en charge : &lt;strong&gt;null&lt;/strong&gt;, &lt;strong&gt;host&lt;/strong&gt; (&lt;code&gt;/var/lib/systemd/credential.secret&lt;/code&gt;)et &lt;strong&gt;host-scoped&lt;/strong&gt; (&lt;code&gt;--uid&lt;/code&gt; / &lt;code&gt;--user&lt;/code&gt;). Les credentials TPM2 et à clé publique
-sont reconnus et refusés avec &lt;code&gt;*UnsupportedModeError&lt;/code&gt; ; rien n&amp;rsquo;est deviné.&lt;/p&gt;
+&lt;p&gt;Clés prises en charge : &lt;strong&gt;null&lt;/strong&gt;, &lt;strong&gt;host&lt;/strong&gt; (&lt;code&gt;/var/lib/systemd/credential.secret&lt;/code&gt;)et &lt;strong&gt;host-scoped&lt;/strong&gt; (&lt;code&gt;--uid&lt;/code&gt; / &lt;code&gt;--user&lt;/code&gt;), et, en &lt;strong&gt;déchiffrement&lt;/strong&gt; seulement,&lt;strong&gt;tpm2&lt;/strong&gt; et &lt;strong&gt;host+tpm2&lt;/strong&gt; (SRK épinglée comprise), en Go pur via&lt;a href="https://github.com/go-tpm2/tpm2" target="_blank" rel="noopener"&gt;go-tpm2&lt;/a&gt; v0.13.0, testés avec swtpm et systemd
+262.2. Les modes TPM2 qui exigent un PIN, une politique à clé publique(&lt;code&gt;tpm2+public-key&lt;/code&gt;) ou pcrlock sont refusés avec &lt;code&gt;*UnsupportedModeError&lt;/code&gt;, de même
+qu&amp;rsquo;un blob portant une graine chiffrée (objet importé) ; &lt;code&gt;sdcreds encrypt&lt;/code&gt; refuse
+TPM2. Rien n&amp;rsquo;est deviné. &lt;code&gt;--tpm2-device&lt;/code&gt; choisit le TPM (&lt;code&gt;auto&lt;/code&gt;, un chemin&lt;code&gt;/dev&lt;/code&gt;, &lt;code&gt;device:PATH&lt;/code&gt; ou &lt;code&gt;swtpm:host=H,port=P&lt;/code&gt;).&lt;/p&gt;
 &lt;h2 data-hextra-search-id="install"&gt;Installation&lt;span class="hx:absolute hx:-mt-20" id="install"&gt;&lt;/span&gt;
 &lt;a href="#install" class="subheading-anchor" aria-label="Lien permanent vers cette section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;go install github.com/go-authn/sdcreds/cmd/sdcreds@latest&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
@@ -17,7 +19,7 @@ data-copied-label="Copié !"
 &lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;La version décrite par ces pages est la v0.4.4. OpenBSD 32 bits (i386, armv7) est refusé : la
+&lt;p&gt;La version décrite par ces pages est la v0.5.0. OpenBSD 32 bits (i386, armv7) est refusé : la
 compilation échoue volontairement, car la disposition du montage (&lt;code&gt;mfsArgsSize&lt;/code&gt; 144 et les
 structures de montage) est celle LP64 d&amp;rsquo;amd64 et d&amp;rsquo;arm64 et n&amp;rsquo;a pas été vérifiée contre les
 en-têtes 32 bits.&lt;/p&gt;
@@ -262,7 +264,7 @@ vecteurs d&amp;rsquo;interopérabilité.&lt;/p&gt;
 &lt;a href="#deviations" class="subheading-anchor" aria-label="Lien permanent vers cette section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
 &lt;li&gt;Un secret d&amp;rsquo;hôte dont l&amp;rsquo;identifiant de machine ne correspond pas est &lt;strong&gt;refusé&lt;/strong&gt;
 (&lt;code&gt;ErrHostKeyMachine&lt;/code&gt;) ; systemd le supprime.&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;--with-key=auto&lt;/code&gt; signifie &lt;code&gt;host&lt;/code&gt; : il n&amp;rsquo;y a pas de TPM2 ici.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--with-key=auto&lt;/code&gt; signifie &lt;code&gt;host&lt;/code&gt; au chiffrement : les credentials TPM2 s&amp;rsquo;ouvrent ici mais ne se scellent pas.&lt;/li&gt;
 &lt;li&gt;Un credential scellé avec la clé null n&amp;rsquo;a aucun secret : &lt;code&gt;sdcreds decrypt&lt;/code&gt; le
 refuse sur toute machine sauf si &lt;code&gt;--allow-null&lt;/code&gt; est donné (systemd consulte
 plutôt l&amp;rsquo;état du TPM2 et de SecureBoot ; cette politique de la bibliothèque,&lt;code&gt;SystemNullPolicy&lt;/code&gt;, n&amp;rsquo;est pas utilisée par la CLI).&lt;/li&gt;

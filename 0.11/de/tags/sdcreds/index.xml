@@ -3,8 +3,11 @@
 schreibt das &lt;a href="https://systemd.io/CREDENTIALS/" target="_blank" rel="noopener"&gt;systemd-Credential&lt;/a&gt;-Format(&lt;code&gt;systemd-creds encrypt&lt;/code&gt; / &lt;code&gt;decrypt&lt;/code&gt;) aus Go, mit einer Kommandozeile und einem
 Helfer, der einem von s6 überwachten Dienst dasselbe &lt;code&gt;$CREDENTIALS_DIRECTORY&lt;/code&gt;
 gibt.&lt;/p&gt;
-&lt;p&gt;Unterstützte Schlüssel: &lt;strong&gt;null&lt;/strong&gt;, &lt;strong&gt;host&lt;/strong&gt; (&lt;code&gt;/var/lib/systemd/credential.secret&lt;/code&gt;)und &lt;strong&gt;host-scoped&lt;/strong&gt; (&lt;code&gt;--uid&lt;/code&gt; / &lt;code&gt;--user&lt;/code&gt;). TPM2- und Public-Key-Credentials werden
-erkannt und mit &lt;code&gt;*UnsupportedModeError&lt;/code&gt; abgelehnt; nichts wird geraten.&lt;/p&gt;
+&lt;p&gt;Unterstützte Schlüssel: &lt;strong&gt;null&lt;/strong&gt;, &lt;strong&gt;host&lt;/strong&gt; (&lt;code&gt;/var/lib/systemd/credential.secret&lt;/code&gt;)und &lt;strong&gt;host-scoped&lt;/strong&gt; (&lt;code&gt;--uid&lt;/code&gt; / &lt;code&gt;--user&lt;/code&gt;) sowie, nur zum &lt;strong&gt;Entschlüsseln&lt;/strong&gt;,&lt;strong&gt;tpm2&lt;/strong&gt; und &lt;strong&gt;host+tpm2&lt;/strong&gt; (einschließlich einer angehefteten SRK), in reinem Go
+über &lt;a href="https://github.com/go-tpm2/tpm2" target="_blank" rel="noopener"&gt;go-tpm2&lt;/a&gt; v0.13.0, getestet mit swtpm und
+systemd 262.2. TPM2-Modi, die eine PIN, eine Public-Key-Richtlinie(&lt;code&gt;tpm2+public-key&lt;/code&gt;) oder pcrlock brauchen, werden mit &lt;code&gt;*UnsupportedModeError&lt;/code&gt;
+abgelehnt, ebenso ein Blob mit verschlüsseltem Seed (importiertes Objekt);&lt;code&gt;sdcreds encrypt&lt;/code&gt; lehnt TPM2 ab. Nichts wird geraten. &lt;code&gt;--tpm2-device&lt;/code&gt; wählt das
+TPM (&lt;code&gt;auto&lt;/code&gt;, ein &lt;code&gt;/dev&lt;/code&gt;-Pfad, &lt;code&gt;device:PATH&lt;/code&gt; oder &lt;code&gt;swtpm:host=H,port=P&lt;/code&gt;).&lt;/p&gt;
 &lt;h2 data-hextra-search-id="install"&gt;Installation&lt;span class="hx:absolute hx:-mt-20" id="install"&gt;&lt;/span&gt;
 &lt;a href="#install" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;go install github.com/go-authn/sdcreds/cmd/sdcreds@latest&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
@@ -19,7 +22,7 @@ data-copied-label="Kopiert!"
 &lt;/button&gt;
 &lt;/div&gt;
 &lt;/div&gt;
-&lt;p&gt;Die Version, die diese Seiten beschreiben, ist v0.4.4. 32-Bit-OpenBSD (i386, armv7) wird
+&lt;p&gt;Die Version, die diese Seiten beschreiben, ist v0.5.0. 32-Bit-OpenBSD (i386, armv7) wird
 abgelehnt: Der Build schlägt absichtlich fehl, weil das Mount-Layout (&lt;code&gt;mfsArgsSize&lt;/code&gt; 144 und die
 Mount-Strukturen) das LP64-Layout von amd64 und arm64 ist und nicht gegen die 32-Bit-Header
 geprüft wurde.&lt;/p&gt;
@@ -262,7 +265,7 @@ Interop-Vektoren.&lt;/p&gt;
 &lt;a href="#deviations" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
 &lt;li&gt;Ein Host-Secret, dessen Machine-ID nicht passt, wird &lt;strong&gt;abgelehnt&lt;/strong&gt;
 (&lt;code&gt;ErrHostKeyMachine&lt;/code&gt;); systemd entfernt es.&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;--with-key=auto&lt;/code&gt; bedeutet &lt;code&gt;host&lt;/code&gt;: Hier gibt es kein TPM2.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--with-key=auto&lt;/code&gt; bedeutet beim Verschlüsseln &lt;code&gt;host&lt;/code&gt;: TPM2-Credentials lassen sich hier öffnen, aber nicht versiegeln.&lt;/li&gt;
 &lt;li&gt;Ein mit dem Null-Schlüssel versiegeltes Credential bietet keine Geheimhaltung:&lt;code&gt;sdcreds decrypt&lt;/code&gt; lehnt es auf jeder Maschine ab, es sei denn, &lt;code&gt;--allow-null&lt;/code&gt;
 ist gesetzt (systemd dagegen prüft den Zustand von TPM2 und SecureBoot; diese
 Bibliotheksrichtlinie, &lt;code&gt;SystemNullPolicy&lt;/code&gt;, wird von der CLI nicht verwendet).&lt;/li&gt;
