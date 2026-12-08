@@ -13,8 +13,14 @@ tags: [libraries, sdcreds, secrets, s6]
 service supervisé par s6 le même `$CREDENTIALS_DIRECTORY`.
 
 Clés prises en charge : **null**, **host** (`/var/lib/systemd/credential.secret`)
-et **host-scoped** (`--uid` / `--user`). Les credentials TPM2 et à clé publique
-sont reconnus et refusés avec `*UnsupportedModeError` ; rien n'est deviné.
+et **host-scoped** (`--uid` / `--user`), et, en **déchiffrement** seulement,
+**tpm2** et **host+tpm2** (SRK épinglée comprise), en Go pur via
+[go-tpm2](https://github.com/go-tpm2/tpm2) v0.13.0, testés avec swtpm et systemd
+262.2. Les modes TPM2 qui exigent un PIN, une politique à clé publique
+(`tpm2+public-key`) ou pcrlock sont refusés avec `*UnsupportedModeError`, de même
+qu'un blob portant une graine chiffrée (objet importé) ; `sdcreds encrypt` refuse
+TPM2. Rien n'est deviné. `--tpm2-device` choisit le TPM (`auto`, un chemin
+`/dev`, `device:PATH` ou `swtpm:host=H,port=P`).
 
 ## Installation {#install}
 
@@ -22,7 +28,7 @@ sont reconnus et refusés avec `*UnsupportedModeError` ; rien n'est deviné.
 go install github.com/go-authn/sdcreds/cmd/sdcreds@latest
 ```
 
-La version décrite par ces pages est la v0.4.4. OpenBSD 32 bits (i386, armv7) est refusé : la
+La version décrite par ces pages est la v0.5.0. OpenBSD 32 bits (i386, armv7) est refusé : la
 compilation échoue volontairement, car la disposition du montage (`mfsArgsSize` 144 et les
 structures de montage) est celle LP64 d'amd64 et d'arm64 et n'a pas été vérifiée contre les
 en-têtes 32 bits.
@@ -259,7 +265,7 @@ vecteurs d'interopérabilité.
 
 - Un secret d'hôte dont l'identifiant de machine ne correspond pas est **refusé**
   (`ErrHostKeyMachine`) ; systemd le supprime.
-- `--with-key=auto` signifie `host` : il n'y a pas de TPM2 ici.
+- `--with-key=auto` signifie `host` au chiffrement : les credentials TPM2 s'ouvrent ici mais ne se scellent pas.
 - Un credential scellé avec la clé null n'a aucun secret : `sdcreds decrypt` le
   refuse sur toute machine sauf si `--allow-null` est donné (systemd consulte
   plutôt l'état du TPM2 et de SecureBoot ; cette politique de la bibliothèque,

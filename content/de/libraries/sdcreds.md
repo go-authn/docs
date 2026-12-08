@@ -14,8 +14,14 @@ Helfer, der einem von s6 überwachten Dienst dasselbe `$CREDENTIALS_DIRECTORY`
 gibt.
 
 Unterstützte Schlüssel: **null**, **host** (`/var/lib/systemd/credential.secret`)
-und **host-scoped** (`--uid` / `--user`). TPM2- und Public-Key-Credentials werden
-erkannt und mit `*UnsupportedModeError` abgelehnt; nichts wird geraten.
+und **host-scoped** (`--uid` / `--user`) sowie, nur zum **Entschlüsseln**,
+**tpm2** und **host+tpm2** (einschließlich einer angehefteten SRK), in reinem Go
+über [go-tpm2](https://github.com/go-tpm2/tpm2) v0.13.0, getestet mit swtpm und
+systemd 262.2. TPM2-Modi, die eine PIN, eine Public-Key-Richtlinie
+(`tpm2+public-key`) oder pcrlock brauchen, werden mit `*UnsupportedModeError`
+abgelehnt, ebenso ein Blob mit verschlüsseltem Seed (importiertes Objekt);
+`sdcreds encrypt` lehnt TPM2 ab. Nichts wird geraten. `--tpm2-device` wählt das
+TPM (`auto`, ein `/dev`-Pfad, `device:PATH` oder `swtpm:host=H,port=P`).
 
 ## Installation {#install}
 
@@ -23,7 +29,7 @@ erkannt und mit `*UnsupportedModeError` abgelehnt; nichts wird geraten.
 go install github.com/go-authn/sdcreds/cmd/sdcreds@latest
 ```
 
-Die Version, die diese Seiten beschreiben, ist v0.4.4. 32-Bit-OpenBSD (i386, armv7) wird
+Die Version, die diese Seiten beschreiben, ist v0.5.0. 32-Bit-OpenBSD (i386, armv7) wird
 abgelehnt: Der Build schlägt absichtlich fehl, weil das Mount-Layout (`mfsArgsSize` 144 und die
 Mount-Strukturen) das LP64-Layout von amd64 und arm64 ist und nicht gegen die 32-Bit-Header
 geprüft wurde.
@@ -265,7 +271,7 @@ Interop-Vektoren.
 
 - Ein Host-Secret, dessen Machine-ID nicht passt, wird **abgelehnt**
   (`ErrHostKeyMachine`); systemd entfernt es.
-- `--with-key=auto` bedeutet `host`: Hier gibt es kein TPM2.
+- `--with-key=auto` bedeutet beim Verschlüsseln `host`: TPM2-Credentials lassen sich hier öffnen, aber nicht versiegeln.
 - Ein mit dem Null-Schlüssel versiegeltes Credential bietet keine Geheimhaltung:
   `sdcreds decrypt` lehnt es auf jeder Maschine ab, es sei denn, `--allow-null`
   ist gesetzt (systemd dagegen prüft den Zustand von TPM2 und SecureBoot; diese

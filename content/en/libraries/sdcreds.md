@@ -13,8 +13,14 @@ writes the [systemd credential](https://systemd.io/CREDENTIALS/) format
 that gives an s6-supervised service the same `$CREDENTIALS_DIRECTORY`.
 
 Supported keys: **null**, **host** (`/var/lib/systemd/credential.secret`) and
-**host-scoped** (`--uid` / `--user`). TPM2 and public-key credentials are
-recognised and refused with `*UnsupportedModeError`; nothing is guessed.
+**host-scoped** (`--uid` / `--user`), and, to **decrypt** only, **tpm2** and
+**host+tpm2** (including a pinned SRK), in pure Go through
+[go-tpm2](https://github.com/go-tpm2/tpm2) v0.13.0, tested against swtpm and
+systemd 262.2. TPM2 modes that need a PIN, a public-key policy
+(`tpm2+public-key`) or pcrlock are refused with `*UnsupportedModeError`, as is a
+blob carrying an encrypted seed (an imported object); `sdcreds encrypt` refuses
+TPM2. Nothing is guessed. Use `--tpm2-device` (`auto`, a `/dev` path,
+`device:PATH` or `swtpm:host=H,port=P`) to choose the TPM.
 
 ## Install {#install}
 
@@ -22,7 +28,7 @@ recognised and refused with `*UnsupportedModeError`; nothing is guessed.
 go install github.com/go-authn/sdcreds/cmd/sdcreds@latest
 ```
 
-The version these pages describe is v0.4.4. 32-bit OpenBSD (i386, armv7) is refused: the build
+The version these pages describe is v0.5.0. 32-bit OpenBSD (i386, armv7) is refused: the build
 fails on purpose, because the mount layout (`mfsArgsSize` 144 and the mount structures) is the
 LP64 one of amd64 and arm64 and has not been checked against the 32-bit headers.
 
@@ -244,7 +250,8 @@ covered by the library tests only, not by interop vectors.
 
 - A host secret whose machine id does not match is **refused**
   (`ErrHostKeyMachine`); systemd removes it.
-- `--with-key=auto` means `host`: there is no TPM2 here.
+- `--with-key=auto` means `host` when encrypting: TPM2 credentials can be
+  opened but not sealed here.
 - A credential sealed with the null key has no secrecy: `sdcreds decrypt`
   refuses it on every machine unless `--allow-null` is given (systemd instead
   consults the TPM2 and SecureBoot state; that library policy,
