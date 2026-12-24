@@ -73,7 +73,7 @@ is an empty entry in the switch.
 | `hugo.yaml` | `baseURL`, the documentation version and the releases it describes, the languages, the navbar (version › theme › search › GitHub), the brand mounts |
 | `layouts/_partials/favicons.html` | the brand's favicons |
 | `assets/css/custom.css` | the brand cyan as Hextra's primary colour, and the table headers |
-| `themes/hextra` | submodule: [tannevaled/hextra](https://github.com/tannevaled/hextra), pinned at tag v0.26.0 |
+| `themes/hextra` | submodule: [tannevaled/hextra](https://github.com/tannevaled/hextra), pinned at tag v0.27.0 |
 | `branding` | submodule: [go-authn/brand](https://github.com/go-authn/brand), pinned to a release tag (the mark, its PNGs and ICO, and their LICENSE) |
 | `scripts/publish-version.sh` | puts one build into a `gh-pages` checkout and rewrites `versions.json`, `latest` and the root redirect |
 
